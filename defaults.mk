@@ -1,0 +1,16 @@
+PROJECT := CDP
+VERSION := 0.1.0
+
+CC := gcc
+LD := gcc
+
+CFLAGS :=
+CPPFLAGS :=
+LDFLAGS :=
+
+CDPD_LIBS :=
+SOCK_LIBS :=
+
+CONFIG_CDP_DRM := y
+CONFIG_CDP_FB := y
+CONFIG_CDP_DEBUG := n
