@@ -29,7 +29,7 @@ ifeq ($(CONFIG_CDP_FB),y)
 CPPFLAGS += -DCDP_ENABLE_FB
 endif
 
-.PHONY: all cdpd sock clean install info
+.PHONY: all cdpd sock clean install_sock install_cdpd info help
 
 all: cdpd sock
 
@@ -58,9 +58,26 @@ info:
 	@echo "DRM: $(CONFIG_CDP_DRM)"
 	@echo "Framebuffer: $(CONFIG_CDP_FB)"
 
-install: all
-	install -D -m 0755 $(BUILD)/cdpd $(DESTDIR)/sbin/cdpd
+install_sock: sock
 	install -D -m 0755 $(BUILD)/sock $(DESTDIR)/sbin/sock
+
+install_cdpd: cdpd
+	install -D -m 0755 $(BUILD)/cdpd $(DESTDIR)/sbin/cdpd
+
+help:
+	@echo "CDP - CookieOS Display Server"
+	@echo
+	@echo "Usage: make [target]"
+	@echo
+	@echo "Targets:"
+	@echo "  all           Build everything"
+	@echo "  cdpd          Build display server"
+	@echo "  sock          Build socket manager"
+	@echo "  install_sock  Install socket manager"
+	@echo "  install_cdpd  Install display server"
+	@echo "  clean         Remove build directory"
+	@echo "  info          Show build information"
+	@echo "  help          Show this help"
 
 clean:
 	rm -rf $(BUILD)
