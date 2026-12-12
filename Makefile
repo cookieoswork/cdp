@@ -31,6 +31,10 @@ ifeq ($(CONFIG_CDP_FB),y)
 CPPFLAGS += -DCDP_ENABLE_FB
 endif
 
+ifeq ($(CONFIG_CDP_STATIC),y)
+LDFLAGS += -static
+endif
+
 .PHONY: all cdpd sock libdb clean install_sock install_cdpd install_libdb info help
 
 all: libdb cdpd sock
