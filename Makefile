@@ -33,6 +33,11 @@ endif
 
 ifeq ($(CONFIG_CDP_STATIC),y)
 LDFLAGS += -static
+LIBDB_TARGET := $(BUILD)/libdb.a
+CDPD_DB_LIB := $(BUILD)/libdb.a
+else
+LIBDB_TARGET := $(BUILD)/libdb.so
+CDPD_DB_LIB := -L$(BUILD) -ldb -Wl,-rpath,'$$ORIGIN'
 endif
 
 .PHONY: all cdpd sock libdb clean install_sock install_cdpd install_libdb info help
@@ -43,22 +48,27 @@ cdpd: $(BUILD)/cdpd
 
 sock: $(BUILD)/sock
 
-libdb: $(BUILD)/libdb.so
+libdb: $(LIBDB_TARGET)
 
 $(BUILD)/libdb.so: $(LIBDB_OBJ)
 	@mkdir -p $(@D)
 	@echo "  LD      $@"
 	$(CC) -shared $(LDFLAGS) -o $@ $^ $(LIBDB_LIBS)
 
-$(BUILD)/cdpd: $(CDPD_OBJ) $(BUILD)/libdb.so
+$(BUILD)/libdb.a: $(LIBDB_OBJ)
+	@mkdir -p $(@D)
+	@echo "  AR      $@"
+	$(AR) rcs $@ $^
+
+$(BUILD)/cdpd: $(CDPD_OBJ) $(LIBDB_TARGET)
 	@mkdir -p $(@D)
 	@echo "  LD      $@"
-	$(LD) $(LDFLAGS) -o $@ $(CDPD_OBJ) -L$(BUILD) -ldb -Wl,-rpath,'$$ORIGIN' $(CDPD_LIBS)
+	$(CC) $(LDFLAGS) -o $@ $(CDPD_OBJ) $(CDPD_DB_LIB) $(CDPD_LIBS)
 
 $(BUILD)/sock: $(SOCK_OBJ)
 	@mkdir -p $(@D)
 	@echo "  LD      $@"
-	$(LD) $(LDFLAGS) -o $@ $^ $(SOCK_LIBS)
+	$(CC) $(LDFLAGS) -o $@ $^ $(SOCK_LIBS)
 
 $(OBJ)/libdb/%.o: src/libdb/%.c
 	@mkdir -p $(@D)
@@ -73,7 +83,8 @@ $(OBJ)/%.o: src/%.c
 info:
 	@echo "CDP $(VERSION)"
 	@echo "Executables: cdpd sock"
-	@echo "Libraries: libdb.so"
+	@echo "Library: $(LIBDB_TARGET)"
+	@echo "Static: $(CONFIG_CDP_STATIC)"
 	@echo "DRM: $(CONFIG_CDP_DRM)"
 	@echo "Framebuffer: $(CONFIG_CDP_FB)"
 
@@ -84,7 +95,11 @@ install_cdpd: cdpd
 	install -D -m 0755 $(BUILD)/cdpd $(DESTDIR)/sbin/cdpd
 
 install_libdb: libdb
+ifeq ($(CONFIG_CDP_STATIC),y)
+	install -D -m 0644 $(BUILD)/libdb.a $(DESTDIR)/usr/lib/libdb.a
+else
 	install -D -m 0755 $(BUILD)/libdb.so $(DESTDIR)/usr/lib/libdb.so
+endif
 
 help:
 	@echo "CDP - CookieOS Display Server"
