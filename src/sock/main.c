@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <unistd.h>
 
 #include <sock/sock.h>
 
@@ -56,17 +57,30 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    if (auto_exec) {
-        if (!client) {
-            fprintf(stderr, "[sock] No client executable specified\n");
-            return EXIT_FAILURE;
-        }
+    if (!auto_exec)
+        return EXIT_SUCCESS;
 
-        if (sock_startup(client, socket_path) < 0) {
-            perror("[sock] Startup failed");
-            return EXIT_FAILURE;
-        }
+    if (!client) {
+        fprintf(stderr, "[sock] No client executable specified\n");
+        return EXIT_FAILURE;
     }
+
+    int socket_fd = sock_socket_create(socket_path, 16);
+
+    if (socket_fd < 0) {
+        perror("[sock] Socket creation failed");
+        return EXIT_FAILURE;
+    }
+
+    if (sock_startup(client, socket_path, socket_fd) < 0) {
+        perror("[sock] Startup failed");
+        close(socket_fd);
+        return EXIT_FAILURE;
+    }
+
+    printf("[sock] Display server launched successfully\n");
+
+    close(socket_fd);
 
     return EXIT_SUCCESS;
 }
