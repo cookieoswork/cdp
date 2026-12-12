@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include <errno.h>
 
 #include <cdp/db.h>
@@ -44,4 +45,71 @@ void db_shutdown(void)
     db_active_backend->shutdown();
 
     db_initialized = 0;
+}
+
+int db_get_mode(DBMode *mode)
+{
+    if (!mode) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    if (!db_initialized || !db_active_backend) {
+        errno = ENODEV;
+        return -1;
+    }
+
+    return db_active_backend->get_mode(mode);
+}
+
+int db_create_buffer(DBBuffer *buffer)
+{
+    if (!buffer) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    if (!db_initialized || !db_active_backend) {
+        errno = ENODEV;
+        return -1;
+    }
+
+    memset(buffer, 0, sizeof(*buffer));
+
+    if (db_active_backend->create_buffer(buffer) < 0) {
+        memset(buffer, 0, sizeof(*buffer));
+        return -1;
+    }
+
+    return 0;
+}
+
+void db_destroy_buffer(DBBuffer *buffer)
+{
+    if (!buffer) {
+        errno = EINVAL;
+        return;
+    }
+
+    if (!db_initialized || !db_active_backend) {
+        errno = ENODEV;
+        return;
+    }
+
+    db_active_backend->destroy_buffer(buffer);
+}
+
+int db_present(DBBuffer *buffer)
+{
+    if (!buffer) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    if (!db_initialized || !db_active_backend) {
+        errno = ENODEV;
+        return -1;
+    }
+
+    return db_active_backend->present(buffer);
 }

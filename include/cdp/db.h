@@ -1,7 +1,3 @@
-/**
- * CDP Display Backend Header (libdb)
-*/
-
 #ifndef CDP_DB_H
 #define CDP_DB_H
 
@@ -35,8 +31,15 @@ typedef struct DBBackend {
 
 int db_register_backend(DBBackend *backend);
 int db_select_backend(const char *name);
+
 int db_initialize(void);
 void db_shutdown(void);
+
 DBBackend *db_get_backend(void);
+
+int db_get_mode(DBMode *mode);
+int db_create_buffer(DBBuffer *buffer);
+void db_destroy_buffer(DBBuffer *buffer);
+int db_present(DBBuffer *buffer);
 
 #endif

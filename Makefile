@@ -53,32 +53,32 @@ libdb: $(LIBDB_TARGET)
 $(BUILD)/libdb.so: $(LIBDB_OBJ)
 	@mkdir -p $(@D)
 	@echo "  LD      $@"
-	$(CC) -shared $(LDFLAGS) -o $@ $^ $(LIBDB_LIBS)
+	@$(CC) -shared $(LDFLAGS) -o $@ $^ $(LIBDB_LIBS)
 
 $(BUILD)/libdb.a: $(LIBDB_OBJ)
 	@mkdir -p $(@D)
 	@echo "  AR      $@"
-	$(AR) rcs $@ $^
+	@$(AR) rcs $@ $^
 
 $(BUILD)/cdpd: $(CDPD_OBJ) $(LIBDB_TARGET)
 	@mkdir -p $(@D)
 	@echo "  LD      $@"
-	$(CC) $(LDFLAGS) -o $@ $(CDPD_OBJ) $(CDPD_DB_LIB) $(CDPD_LIBS)
+	@$(CC) $(LDFLAGS) -o $@ $(CDPD_OBJ) $(CDPD_DB_LIB) $(CDPD_LIBS)
 
 $(BUILD)/sock: $(SOCK_OBJ)
 	@mkdir -p $(@D)
 	@echo "  LD      $@"
-	$(CC) $(LDFLAGS) -o $@ $^ $(SOCK_LIBS)
+	@$(CC) $(LDFLAGS) -o $@ $^ $(SOCK_LIBS)
 
 $(OBJ)/libdb/%.o: src/libdb/%.c
 	@mkdir -p $(@D)
-	@echo "  CC      $<"
-	$(CC) $(CPPFLAGS) $(CFLAGS) -fPIC -c $< -o $@
+	@echo "  CC      $@"
+	@$(CC) $(CPPFLAGS) $(CFLAGS) -fPIC -c $< -o $@
 
 $(OBJ)/%.o: src/%.c
 	@mkdir -p $(@D)
-	@echo "  CC      $<"
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+	@echo "  CC      $@"
+	@$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 info:
 	@echo "CDP $(VERSION)"
